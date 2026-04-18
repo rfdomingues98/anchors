@@ -71,15 +71,13 @@ export const encoding = {
   }
 };
 
-export const generateRandomString = (length = 10) => {
-  const charset = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-  let result = '';
-  for (let i = 0; i < length; i++) {
-    const randomIndex = Math.floor(Math.random() * charset.length);
-    result += charset[randomIndex];
+const hashToggleKey = (str: string) => {
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    hash = Math.imul(31, hash) + str.charCodeAt(i) | 0;
   }
-  return result;
-}
+  return Math.abs(hash).toString(36);
+};
 
 type ToggleReturn = ReturnType<typeof createToggle>;
 type TogglesReturn = [
@@ -92,7 +90,7 @@ type TogglesReturn = [
 ];
 
 export const createToggle = (property: string, on: string, off: string) => {
-  const varName = `--toolwind-toggle-${generateRandomString()}`;
+  const varName = `--toolwind-toggle-${hashToggleKey(`${property}:${on}:${off}`)}`;
   return [
     {
       [property]: `var(${varName}, ${off})`,
